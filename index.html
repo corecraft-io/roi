@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="本地运行的 SEO 关键词机会分计算器：导入 Semrush Excel，按 Volume、CPC、KD 计算并排序。"
+    />
+    <title>Corecraft ROI Calculator</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./" aria-label="Corecraft ROI Calculator 首页">
+          <span class="brand-mark">CC</span>
+          <span>Corecraft <strong>ROI</strong></span>
+        </a>
+        <div class="topbar-right">
+          <span class="badge">100% LOCAL</span>
+          <a class="text-link" href="https://github.com/corecraft-io/roi" target="_blank" rel="noreferrer">GitHub</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <p class="eyebrow">KEYWORD OPPORTUNITY SCORE</p>
+        <h1>关键词机会分计算器</h1>
+        <p class="hero-sub">
+          导入 Semrush 导出的 Excel / CSV，按搜索量、CPC 与优化难度批量排序。文件只在浏览器本地解析，不上传。
+        </p>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <div class="card-head">
+            <h2>1. 导入数据</h2>
+            <span class="pill">xlsx / xls / csv</span>
+          </div>
+
+          <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="选择或拖入 Excel 文件">
+            <div class="drop-icon">⇪</div>
+            <p><strong>拖入文件</strong> 或点击选择</p>
+            <p class="muted">支持 Semrush 英文表头与常见中文表头</p>
+          </div>
+          <input id="fileInput" class="sr-only" type="file" accept=".xlsx,.xls,.csv,.ods" />
+
+          <div class="file-meta" id="fileMeta">尚未导入文件</div>
+
+          <div class="button-row">
+            <button id="sampleBtn" class="btn btn-ghost" type="button">载入示例</button>
+            <button id="resetBtn" class="btn btn-ghost" type="button">清空</button>
+          </div>
+
+          <p id="status" class="status" role="status" aria-live="polite">等待导入。</p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>2. 评分参数</h2>
+            <span class="pill" id="modelPill">Robust</span>
+          </div>
+
+          <label class="field">
+            <span>评分模型</span>
+            <select id="model">
+              <option value="robust">Robust（推荐）— V×CPC/(KD+k)^β</option>
+              <option value="classic">Classic — V×CPC/KD</option>
+              <option value="authority">Authority — 按站点权重估算排名概率</option>
+            </select>
+          </label>
+
+          <div class="field-grid model-only" data-model="robust">
+            <label class="field">
+              <span>难度平滑 k</span>
+              <input id="k" type="number" min="0" max="100" step="1" value="5" />
+              <small>避免 KD=1 异常放大</small>
+            </label>
+            <label class="field">
+              <span>难度指数 β</span>
+              <input id="beta" type="number" min="0.1" max="3" step="0.1" value="1" />
+              <small>1=反比；&lt;1 更温和</small>
+            </label>
+          </div>
+
+          <div class="field-grid model-only" data-model="classic" hidden>
+            <label class="field">
+              <span>KD=0 按</span>
+              <input id="kdZeroAs" type="number" min="0.01" max="100" step="0.1" value="1" />
+              <small>原工具会直接丢弃 KD=0</small>
+            </label>
+          </div>
+
+          <div class="field-grid model-only" data-model="authority" hidden>
+            <label class="field">
+              <span>站点权重 A</span>
+              <input id="authority" type="number" min="0" max="100" step="1" value="35" />
+              <small>A≈KD 时排名概率约 50%</small>
+            </label>
+            <label class="field">
+              <span>陡峭度</span>
+              <input id="steepness" type="number" min="1" max="50" step="1" value="12" />
+              <small>越小分界越硬</small>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>零点击折扣 <output id="zeroClickOut">0%</output></span>
+            <input id="zeroClickRate" type="range" min="0" max="80" step="5" value="0" />
+            <small>用于下调 SERP / AI 摘要截流后的有效流量</small>
+          </label>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>最小 Volume</span>
+              <input id="minVolume" type="number" min="0" step="1" value="0" />
+            </label>
+            <label class="field">
+              <span>最大 Volume</span>
+              <input id="maxVolume" type="number" min="0" step="1" placeholder="不限" />
+            </label>
+            <label class="field">
+              <span>最小 KD</span>
+              <input id="minKd" type="number" min="0" max="100" step="1" value="0" />
+            </label>
+            <label class="field">
+              <span>最大 KD</span>
+              <input id="maxKd" type="number" min="0" max="100" step="1" value="100" />
+            </label>
+            <label class="field">
+              <span>最小机会分</span>
+              <input id="minScore" type="number" min="0" step="1" value="0" />
+            </label>
+            <label class="field">
+              <span>最多显示</span>
+              <input id="limit" type="number" min="1" max="10000" step="50" value="500" />
+            </label>
+          </div>
+        </article>
+      </section>
+
+      <section class="card results">
+        <div class="card-head">
+          <h2>3. 结果</h2>
+          <div class="button-row compact">
+            <button id="exportXlsxBtn" class="btn btn-primary" type="button" disabled>导出 xlsx</button>
+            <button id="exportCsvBtn" class="btn btn-ghost" type="button" disabled>导出 csv</button>
+          </div>
+        </div>
+
+        <div class="stats" id="stats">
+          <div class="stat"><span>导入</span><strong id="statTotal">0</strong></div>
+          <div class="stat"><span>展示</span><strong id="statShown">0</strong></div>
+          <div class="stat"><span>跳过</span><strong id="statSkipped">0</strong></div>
+          <div class="stat"><span>均分</span><strong id="statAvg">—</strong></div>
+          <div class="stat wide"><span>最高分关键词</span><strong id="statBest">—</strong></div>
+        </div>
+
+        <div class="toolbar">
+          <label class="search">
+            <span aria-hidden="true">⌕</span>
+            <input id="query" type="search" placeholder="搜索关键词…" aria-label="搜索关键词" />
+          </label>
+          <span class="muted" id="formulaHint"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">#</th>
+                <th><button type="button" data-sort="keyword">关键词</button></th>
+                <th class="num"><button type="button" data-sort="volume">Volume</button></th>
+                <th class="num"><button type="button" data-sort="kd">KD</button></th>
+                <th class="num"><button type="button" data-sort="cpc">CPC (USD)</button></th>
+                <th class="num"><button type="button" data-sort="score">机会分</button></th>
+              </tr>
+            </thead>
+            <tbody id="tbody">
+              <tr class="empty-row"><td colspan="6">导入文件后显示结果。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="footnote">
+          说明：机会分是 SEO 选词优先级，不是财务 ROI；未计入内容成本、转化率、毛利与排名位置点击率。
+        </p>
+      </section>
+    </main>
+
+    <script src="./vendor/xlsx.full.min.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

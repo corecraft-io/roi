@@ -1,0 +1,13 @@
+{
+  "name": "corecraft-roi-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first SEO keyword opportunity score calculator",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "python3 -m http.server 8000",
+    "sample": "node scripts/make-sample.cjs"
+  },
+  "license": "MIT"
+}
