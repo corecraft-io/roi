@@ -40,7 +40,7 @@ test('mapRow 兼容英文与中文表头，并生成 Google 搜索链接', () =>
   assert.equal(result.row.url, 'https://www.google.com/search?q=pdf%20compressor');
 });
 
-test('classic 模型复现原项目公式', () => {
+test('classic 模型按基础反比公式计算', () => {
   const result = calculateScore({ volume: 246000, cpc: 3.11, kd: 25 }, { model: 'classic' });
   assert.equal(result.ok, true);
   assert.ok(Math.abs(result.score - 30602.4) < 0.001);

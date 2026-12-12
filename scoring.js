@@ -208,7 +208,7 @@ export function processRows(rawRows = [], config = {}) {
   const skippedReasons = {};
   const parsed = [];
 
-  // 每次处理都从零开始，避免原项目重复导入累加旧数据的问题。
+  // 每次处理都从零开始，避免重复导入时累加旧数据。
   for (const raw of rawRows) {
     const mapped = mapRow(raw, cfg);
     if (!mapped.ok) {
